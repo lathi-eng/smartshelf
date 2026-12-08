@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartShelf | Team WAVE</title>
+<meta name="claude:search" content="SmartShelf is a smart warehouse shelf allocation web app for a first-semester engineering IDT project. Staff pick one product category (food, glassware, chemicals, electronics or packaging), add products and shelves, and get ranked shelf suggestions that respect storage conditions, size and capacity. Warm earthy colour themes change with the category.">
+<style>
+:root{color-scheme:light;--side:#5E4B1C;--side2:#7A6228;--accent:#B8860B;--accent2:#E6C24D;--tint:#F7ECC9;--ink:#2E2A25;--muted:#85775F;--line:#E8DCC4;--bg:#F6EFE2;--white:#FFF8EA;--green:#15966b;--amber:#d58a16;--red:#C8402E;--shadow:0 10px 30px rgba(90,60,20,.09)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}.sidebar{width:248px;background:var(--side);color:#F4E8D2;padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:12px;padding:0 12px 30px}.brandmark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#FFF8EA;font-size:21px;font-weight:800}.brand strong{display:block;color:#FFF8EA;font-size:17px;letter-spacing:.2px}.brand small{color:#E0CFAE;font-size:10px;letter-spacing:1.6px}.navlabel{font-size:10px;color:#CDB48C;letter-spacing:1.5px;padding:12px 13px 9px}.nav button{width:100%;border:0;background:transparent;color:#E6D5B8;padding:12px 13px;border-radius:10px;text-align:left;display:flex;gap:13px;align-items:center;margin:3px 0;font-size:13px}.nav button:hover,.nav button.active{background:var(--side2);color:#FFF8EA}.nav .ico{width:18px;text-align:center;font-size:16px}.sidebar-foot{margin-top:auto;padding:15px 12px;border-top:1px solid rgba(255,248,234,.22);color:#E0CFAE;font-size:11px;line-height:1.6}.sidebar-foot b{color:#FFF8EA;display:block;font-size:12px}
+.main{flex:1;min-width:0}.topbar{height:72px;background:#FFF8EA;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}.crumb{font-size:13px;color:var(--muted)}.crumb b{color:var(--ink)}.topright{display:flex;align-items:center;gap:15px}.status{font-size:11px;color:var(--green);background:#E6F3E1;padding:7px 11px;border-radius:20px}.avatar{width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--side);display:grid;place-items:center;font-size:12px;font-weight:700}.content{padding:30px 34px;max-width:1500px;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:25px}.eyebrow{font-size:10px;color:var(--accent);font-weight:800;letter-spacing:1.6px;text-transform:uppercase}.pagehead h1{font-size:26px;margin:7px 0 5px;letter-spacing:-.6px}.pagehead p{margin:0;color:var(--muted);font-size:13px}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#FFF8EA;color:#4A3F33;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:650}.btn.primary{background:var(--accent);border-color:var(--accent);color:#FFF8EA;box-shadow:0 5px 12px rgba(90,60,20,.25)}.btn:hover{filter:brightness(.97);transform:translateY(-1px)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}.stat,.panel{background:#FFF8EA;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.stat{padding:18px 19px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.stat-icon{width:34px;height:34px;border-radius:10px;background:var(--tint);color:var(--accent);display:grid;place-items:center;font-size:16px}.stat strong{display:block;font-size:27px;margin:13px 0 3px;letter-spacing:-.7px}.stat small{color:var(--muted);font-size:11px}.stat small em{font-style:normal;color:var(--green);font-weight:700}.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:17px;margin-bottom:18px}.panel{padding:20px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panelhead h2{font-size:14px;margin:0}.panelhead p{font-size:11px;color:var(--muted);margin:4px 0 0}.linkbtn{border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:700}.capacity{display:flex;align-items:center;gap:22px}.ring{width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--accent) 0 64%,#EADFCB 64% 100%);display:grid;place-items:center;flex-shrink:0;position:relative}.ring:before{content:"";position:absolute;width:86px;height:86px;border-radius:50%;background:#FFF8EA}.ring div{position:relative;text-align:center}.ring b{font-size:22px;display:block}.ring span{font-size:9px;color:var(--muted)}.legend{flex:1}.legendrow{display:flex;justify-content:space-between;font-size:11px;margin:11px 0;color:#6B5E4B}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}.bar{height:7px;background:#EADFCB;border-radius:8px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--accent);border-radius:8px}.quicklist{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick{border:1px solid var(--line);border-radius:11px;padding:13px;text-align:left;background:#FFF8EA}button{color:inherit}.quick,.catcard{color:var(--ink)}.quick b{color:var(--ink)}.quick span{color:var(--muted)}.quick:hover{border-color:var(--accent);background:var(--tint)}.quick .qico{font-size:18px;margin-bottom:9px}.quick b{display:block;font-size:12px}.quick span{font-size:10px;color:var(--muted)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;font-size:10px;color:#8E8068;font-weight:700;letter-spacing:.5px;padding:11px 10px;border-bottom:1px solid var(--line)}td{font-size:11px;padding:13px 10px;border-bottom:1px solid #F0E6D2;color:#5A4E3E}tr:last-child td{border-bottom:0}.productname{font-weight:700;color:#3B3226}.sub{display:block;color:#A39780;font-size:10px;margin-top:3px}.pill{display:inline-block;border-radius:20px;padding:5px 8px;font-size:9px;font-weight:700}.pill.good{background:#E6F3E1;color:#16835e}.pill.warn{background:#FDF1D6;color:#b77912}.pill.bad{background:#FBE4DC;color:#B53A2C}.pill.info{background:var(--tint);color:var(--side)}.alert{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #F0E6D2}.alert:last-child{border:0}.alerticon{width:27px;height:27px;border-radius:8px;background:#FCEBD6;color:#c27b16;display:grid;place-items:center;flex-shrink:0}.alert b{display:block;font-size:11px}.alert small{font-size:10px;color:var(--muted)}.view{display:none}.view.active{display:block}.filters{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}.field{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#FFF8EA;color:#6B5E4B;font-size:11px;min-width:150px}.search{flex:1;min-width:190px}.shelfgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.shelf{border:1px solid var(--line);border-radius:12px;padding:15px;background:#FFF8EA}.shelfhead{display:flex;justify-content:space-between;align-items:center}.shelfhead b{font-size:13px}.shelf p{color:var(--muted);font-size:10px;margin:5px 0 12px}.shelf .bar{height:8px}.shelfmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:8px}.empty{text-align:center;padding:35px;color:var(--muted);font-size:12px}.modalback{position:fixed;inset:0;background:#2A1E1A99;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modalback.show{display:flex}.modal{width:100%;max-width:510px;background:#FFF8EA;border-radius:16px;padding:23px;box-shadow:0 25px 70px #3A2A1A44;max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.modalhead h3{margin:0;font-size:17px}.close{border:0;background:#F0E6D2;border-radius:8px;width:30px;height:30px;font-size:17px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formgroup{display:flex;flex-direction:column;gap:6px}.formgroup.full{grid-column:1/-1}.formgroup label{font-size:10px;color:#7A6C57;font-weight:700}.formgroup input,.formgroup select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;outline:none;font-size:12px}.formgroup input:focus,.formgroup select:focus{border-color:var(--accent)}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.recommend{background:var(--tint);border:1px solid #E8DCC4;border-radius:10px;padding:12px;font-size:11px;color:var(--side);margin:13px 0}.toast{position:fixed;bottom:22px;right:22px;background:var(--side);color:#FFF8EA;padding:12px 17px;border-radius:10px;font-size:12px;box-shadow:var(--shadow);display:none;z-index:30;max-width:360px;line-height:1.5}.footer-note{font-size:10px;color:#A39780;text-align:center;margin:25px 0 4px}
+@media(max-width:1000px){.sidebar{width:205px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.shelfgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{width:62px;padding:18px 7px}.brand{padding:0 4px 25px}.brandmark{width:42px;height:42px}.brandtext,.navlabel,.nav button .navtext,.sidebar-foot{display:none}.nav button{justify-content:center;padding:13px 5px}.nav .ico{font-size:18px}.topbar{padding:0 16px}.content{padding:22px 15px}.pagehead{flex-direction:column}.pagehead h1{font-size:23px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:23px}.shelfgrid{grid-template-columns:1fr 1fr}.capacity{gap:12px}.ring{width:100px;height:100px}.ring:before{width:73px;height:73px}}
+@media(max-width:430px){.shelfgrid{grid-template-columns:1fr}.quicklist{grid-template-columns:1fr 1fr}.status{display:none}.formgrid{grid-template-columns:1fr}.formgroup.full{grid-column:auto}}
+
+[data-cat="Food"]{--accent:#D9822B;--accent2:#F2B84B;--side:#6B3A1F;--side2:#8A5230;--tint:#FBEBD3}
+[data-cat="Glassware"]{--accent:#2F9E6A;--accent2:#8BD3A8;--side:#1F5C45;--side2:#2D7A5C;--tint:#DDF3E7}
+[data-cat="Chemicals"]{--accent:#8E44AD;--accent2:#D08BE0;--side:#4A2260;--side2:#643080;--tint:#EEDDF6}
+[data-cat="Electronics"]{--accent:#C2255C;--accent2:#F08AA8;--side:#6B1F3F;--side2:#8A2D52;--tint:#FBDDE8}
+[data-cat="Packaging"]{--accent:#B8860B;--accent2:#E6C24D;--side:#5E4B1C;--side2:#7A6228;--tint:#F7ECC9}
+.catchip{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--tint);border-radius:12px;padding:6px 12px;color:var(--ink);text-align:left}
+.catchip small{display:block;font-size:8px;letter-spacing:1.2px;color:var(--muted)}.catchip b{font-size:12px}.catchip em{font-style:normal;font-size:11px;color:var(--accent);font-weight:700}#catIcon{font-size:20px}
+.picker{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;overflow:auto;padding:30px 20px}.picker.show{display:block}
+.pickerbox{max-width:980px;margin:4vh auto}.pickerbox h1{font-size:30px;margin:8px 0}.pickerbox p{color:var(--muted);margin:0 0 24px}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.catcard{border:2px solid var(--line);border-top:7px solid var(--accent);background:var(--white);border-radius:16px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.catcard:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
+.caticon{font-size:34px}.catcard b{font-size:16px}.catcard small{color:var(--muted);font-size:11px;line-height:1.5}
+.catcard em{font-style:normal;font-size:10px;font-weight:700;color:var(--side);background:var(--tint);padding:4px 8px;border-radius:20px;align-self:flex-start}
+input.ro{background:var(--tint);color:var(--muted)}
+.loginwrap{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}.loginwrap.show{display:flex}
+.loginbox{display:flex;width:100%;max-width:820px;background:var(--white);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.loginside{flex:1;background:var(--side);color:#F4E8D2;padding:38px 30px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.loginside h2{margin:10px 0 0;font-size:26px;color:#FFF8EA}.loginside p{margin:0;color:#E6D5B8}.loginside small{letter-spacing:1.6px;color:#CDB48C;font-size:10px}
+.loginform{flex:1.1;padding:38px 32px;display:flex;flex-direction:column;gap:14px}.loginform h1{margin:0;font-size:26px}.loginform p{margin:0;color:var(--muted);font-size:13px}
+.showpw{font-size:12px;color:var(--muted);display:flex;gap:7px;align-items:center}.demo{color:var(--muted);text-align:center;font-size:11px}
+#loginErr{display:none;background:#FBE4DC;color:#B53A2C;padding:9px 12px;border-radius:9px;font-size:12px}
+.formerr{background:#FBE4DC;color:#B53A2C;padding:10px 12px;border-radius:9px;font-size:11px;line-height:1.6;margin-top:14px}
+.shelfprods{margin-top:10px;border-top:1px dashed var(--line);padding-top:2px}
+.zonepanel{margin-bottom:16px}
+@media(max-width:700px){.loginbox{flex-direction:column}.loginside{padding:24px}}
+@media(max-width:700px){.catchip small,.catchip em{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">S</div><div class="brandtext"><strong>SmartShelf</strong><small>TEAM WAVE • IDT LAB</small></div></div>
+ <div class="navlabel">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-view="dashboard"><span class="ico">▦</span><span class="navtext">Dashboard</span></button>
+  <button data-view="products"><span class="ico">▣</span><span class="navtext">Products</span></button>
+  <button data-view="shelves"><span class="ico">▤</span><span class="navtext">Shelf Management</span></button>
+  <button data-view="allocation"><span class="ico">✦</span><span class="navtext">Smart Allocation</span></button>
+  <button data-view="movements"><span class="ico">↔</span><span class="navtext">Stock Movements</span></button>
+  <button data-view="alerts"><span class="ico">♧</span><span class="navtext">Alerts</span></button>
+ </nav>
+ <div class="sidebar-foot"><b>Smart storage. Clear visibility.</b>A web-based shelf allocation prototype.<br><br>© 2026 Team WAVE</div>
+</aside>
+<main class="main">
+ <header class="topbar"><div class="crumb">Workspace&nbsp; / &nbsp;<b id="crumb">Dashboard</b></div><div class="topright"><button class="catchip" onclick="openPicker()"><span id="catIcon">📦</span><span><small>WAREHOUSE CATEGORY</small><b id="catName">—</b></span><em>Change</em></button><span class="status">● Prototype mode</span><button class="btn" onclick="logout()">Log out</button><div class="avatar" id="avatar" title="">TW</div></div></header>
+ <div class="content">
+  <section class="view active" id="dashboard">
+   <div class="pagehead"><div><div class="eyebrow" id="dashEyebrow">WAREHOUSE OVERVIEW</div><h1 id="greet">Good day, Team WAVE 👋</h1><p id="dashSub">Here’s what’s happening across your storage space.</p></div><div class="actions"><button class="btn" onclick="openModal('shelf')">＋ Add shelf</button><button class="btn primary" onclick="openModal('product')">＋ Add product</button></div></div>
+   <div class="recommend" id="catBanner"></div>
+   <div class="stats">
+    <div class="stat"><div class="stat-top">Total products <span class="stat-icon">▣</span></div><strong id="statProducts">0</strong><small id="statProductsSub">Products registered in system</small></div>
+    <div class="stat"><div class="stat-top">Total shelves <span class="stat-icon">▤</span></div><strong id="statShelves">0</strong><small>Configured storage locations</small></div>
+    <div class="stat"><div class="stat-top">Occupied capacity <span class="stat-icon">◉</span></div><strong id="statOccupied">0%</strong><small><em id="occupiedSub">0 packs stored</em></small></div>
+    <div class="stat"><div class="stat-top">Available capacity <span class="stat-icon">⌂</span></div><strong id="statAvailable">0</strong><small>Shelf space still free</small></div>
+   </div>
+   <div class="grid2">
+    <div class="panel"><div class="panelhead"><div><h2>Storage utilization</h2><p>How full your shelves are right now</p></div><span class="pill info">LIVE DEMO</span></div><div class="capacity"><div class="ring" id="capacityRing"><div><b id="ringPct">0%</b><span>UTILIZED</span></div></div><div class="legend"><div class="legendrow"><span><i class="dot" style="background:var(--accent)"></i>Occupied capacity</span><b id="usedUnits">0</b></div><div class="bar"><i id="usedBar" style="width:0%"></i></div><div class="legendrow"><span><i class="dot" style="background:#E8DCC4"></i>Available capacity</span><b id="freeUnits">0</b></div><div class="bar"><i id="freeBar" style="width:0%;background:#D9CBAE"></i></div></div></div></div>
+    <div class="panel"><div class="panelhead"><div><h2>Quick actions</h2><p>Common warehouse tasks</p></div></div><div class="quicklist">
+     <button class="quick" onclick="openModal('product')"><div class="qico">📦</div><b>Add product</b><span>Register a new item</span></button>
+     <button class="quick" onclick="go('allocation')"><div class="qico">✦</div><b>Find a shelf</b><span>Get a suitable match</span></button>
+     <button class="quick" onclick="openModal('shelf')"><div class="qico">▤</div><b>Configure shelf</b><span>Add storage capacity</span></button>
+     <button class="quick" onclick="go('movements')"><div class="qico">↔</div><b>Track movement</b><span>View stock activity</span></button>
+    </div></div>
+   </div>
+   <div class="grid2">
+    <div class="panel"><div class="panelhead"><div><h2>Recent products</h2><p>Latest items added to your inventory</p></div><button class="linkbtn" onclick="go('products')">View all →</button></div><div class="tablewrap"><table><thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>LOCATION</th><th>STATUS</th></tr></thead><tbody id="recentProducts"></tbody></table></div></div>
+    <div class="panel"><div class="panelhead"><div><h2>Attention required</h2><p>Items that may need your review</p></div><button class="linkbtn" onclick="go('alerts')">All alerts →</button></div><div id="dashboardAlerts"></div></div>
+   </div>
+  </section>
+  <section class="view" id="products">
+   <div class="pagehead"><div><div class="eyebrow">INVENTORY CONTROL</div><h1>Product management</h1><p>Add, view and maintain product details, quantities and storage requirements.</p></div><button class="btn primary" onclick="openModal('product')">＋ Add product</button></div>
+   <div class="panel"><div class="filters"><input class="field search" id="productSearch" placeholder="Search products..." oninput="renderProducts()"><span class="pill info" id="catPill" style="align-self:center;padding:9px 12px;font-size:11px"></span></div><div class="tablewrap"><table><thead><tr><th>PRODUCT</th><th>SIZE OF 1 PACK</th><th>BULK QUANTITY</th><th>WEIGHT OF 1 PACK</th><th>CATEGORY</th><th>STORAGE</th><th>PRIORITY</th><th>LOCATION</th><th>STATUS</th><th></th></tr></thead><tbody id="productsTable"></tbody></table></div></div>
+  </section>
+  <section class="view" id="shelves">
+   <div class="pagehead"><div><div class="eyebrow">STORAGE CONFIGURATION</div><h1>Shelf management</h1><p>Monitor shelf dimensions, volume capacity and the products stored on each shelf.</p></div><button class="btn primary" onclick="openModal('shelf')">＋ Add shelf</button></div>
+   <div class="panel zonepanel"><div class="panelhead"><div><h2>Shelf division limits</h2><p>Each division (A–D) only accepts products inside these ranges, per unit. Shelf capacity = length × width × height.</p></div></div><div class="tablewrap"><table><thead><tr><th>DIVISION</th><th>TYPE</th><th>LENGTH</th><th>WIDTH</th><th>HEIGHT</th><th>WEIGHT</th></tr></thead><tbody id="zoneLimits"></tbody></table></div></div>
+   <div class="filters"><input class="field search" id="shelfSearch" placeholder="Search shelf ID..." oninput="renderShelves()"><select class="field" id="shelfStatus" onchange="renderShelves()"><option value="">All shelf status</option><option value="Available">Available</option><option value="Full">Full</option><option value="Partial">Partially occupied</option></select></div>
+   <div class="shelfgrid" id="shelfGrid"></div>
+  </section>
+  <section class="view" id="allocation">
+   <div class="pagehead"><div><div class="eyebrow">INTELLIGENT MATCHING</div><h1>Smart allocation</h1><p>Compare product requirements with shelf specifications to find suitable locations.</p></div></div>
+   <div class="grid2"><div class="panel"><div class="panelhead"><div><h2>Find a suitable shelf</h2><p>Select a registered product to evaluate shelf options.</p></div></div><div class="formgroup"><label>SELECT PRODUCT</label><select class="field" style="width:100%" id="allocateProduct" onchange="showRecommendations()"></select></div><div id="recommendations"><div class="empty">Choose a product to see matching shelf recommendations.</div></div></div>
+   <div class="panel"><div class="panelhead"><div><h2>How matching works</h2><p>Allocation checks used in this prototype</p></div></div><div class="alert"><div class="alerticon">✓</div><div><b>Volume capacity validation</b><small>Total space of the bulk packs (L × W × H × number of packs) must fit in the free space of the shelf.</small></div></div><div class="alert"><div class="alerticon">◇</div><div><b>Division limits</b><small>Length, width, height and weight must be inside the limits of the shelf’s division (A–D).</small></div></div><div class="alert"><div class="alerticon">❄</div><div><b>Storage requirement</b><small>Matches the category’s storage condition to the shelf condition.</small></div></div><div class="alert"><div class="alerticon">↗</div><div><b>Access priority</b><small>Highlights easier-to-reach shelves for high-priority products.</small></div></div><div class="alert"><div class="alerticon">!</div><div><b>Staff confirmation</b><small>Recommendations are reviewed and confirmed by staff.</small></div></div></div></div>
+  </section>
+  <section class="view" id="movements">
+   <div class="pagehead"><div><div class="eyebrow">INVENTORY ACTIVITY</div><h1>Stock movements</h1><p>Review product allocation and removal activity recorded in the system.</p></div><button class="btn primary" onclick="openMovement()">＋ Record movement</button></div>
+   <div class="panel"><div class="tablewrap"><table><thead><tr><th>DATE & TIME</th><th>PRODUCT</th><th>MOVEMENT</th><th>FROM / TO</th><th>NOTE</th></tr></thead><tbody id="movementTable"></tbody></table></div></div>
+  </section>
+  <section class="view" id="alerts">
+   <div class="pagehead"><div><div class="eyebrow">SYSTEM NOTIFICATIONS</div><h1>Alerts & notifications</h1><p>Review full shelves, unavailable locations and allocation issues.</p></div></div>
+   <div class="panel"><div id="allAlerts"></div></div>
+  </section>
+  <div class="footer-note">SMARTSHELF • TEAM WAVE • IDT LAB PROJECT &nbsp; | &nbsp; Demonstration prototype — sample data stored in this browser</div>
+ </div>
+</main>
+</div>
+<div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h3 id="modalTitle">Add product</h3><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<div class="loginwrap" id="login"><div class="loginbox"><div class="loginside"><div class="brandmark">S</div><h2>SmartShelf</h2><p>Smart storage. Clear visibility.</p><small>TEAM WAVE • IDT LAB</small></div><form class="loginform" onsubmit="doLogin(event)"><div class="eyebrow">WAREHOUSE STAFF</div><h1>Welcome back</h1><p>Log in with your own name to manage shelves, products and stock movements.</p><div class="formgroup"><label>USERNAME</label><input name="u" placeholder="Enter your name" autocomplete="username" autocapitalize="words" autocorrect="off" required></div><div class="formgroup"><label>PASSWORD</label><input name="p" id="lp" type="password" placeholder="Shared staff password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required></div><label class="showpw"><input type="checkbox" onchange="document.getElementById('lp').type=this.checked?'text':'password'"> Show password</label><div id="loginErr"></div><button class="btn primary" style="width:100%;padding:12px">Log in</button><small class="demo">Any staff name works. Shared password for all staff: shelf123</small></form></div></div>
+<div class="picker" id="picker"><div class="pickerbox"><div class="eyebrow">TEAM WAVE • SMARTSHELF</div><h1>Choose your warehouse category</h1><p>SmartShelf manages one product category at a time, with its own storage rules, shelves and colour theme. You can change it any time from the top bar.</p><div class="catgrid" id="catGrid"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const SHARED_PW="shelf123";
+const CATS={
+ Food:{icon:"🍎",cond:"Cool and dry",rule:"Keep cool and dry, away from chemicals and strong odours."},
+ Glassware:{icon:"🥂",cond:"Padded, shock-safe",rule:"Padded, low-vibration shelves to prevent breakage."},
+ Chemicals:{icon:"🧪",cond:"Ventilated, hazard-rated",rule:"Ventilated, hazard-rated shelves, kept separate from other goods."},
+ Electronics:{icon:"🔌",cond:"Dry, anti-static",rule:"Dry, anti-static storage away from moisture."},
+ Packaging:{icon:"📦",cond:"Standard",rule:"Standard bulk shelving for light, bulky items."}
+};
+/* Per-unit limits for each shelf division. Format: [min, max]. Edit these numbers to change a division's rules. */
+const ZONES={
+ A:{label:"Small & light",l:[5,30],w:[5,25],h:[3,30],kg:[0.05,5]},
+ B:{label:"Medium",l:[15,45],w:[10,35],h:[5,30],kg:[0.1,10]},
+ C:{label:"Large",l:[20,70],w:[15,50],h:[8,45],kg:[1,25]},
+ D:{label:"Bulky & heavy",l:[30,100],w:[25,70],h:[15,80],kg:[5,60]}
+};
+/* Seed rows: name, length, width, height, weight(kg), priority, quantity */
+const SEED={
+ Food:[["Packaged Snacks",20,15,12,2,"High",10],["Rice Bag 5 kg",35,25,10,5,"Medium",4],["Canned Beans Pack",30,20,12,4,"Medium",8],["Cooking Oil Carton",30,22,25,6,"Low",6]],
+ Glassware:[["Drinking Glass Set",30,22,20,3,"High",4],["Glass Jars Carton",35,25,25,6,"Medium",1],["Wine Glass Box",32,24,28,4,"Medium",3],["Glass Vases",25,25,35,5,"Low",4]],
+ Chemicals:[["Lab Cleaner 5L",25,20,30,5,"High",4],["Acid Reagent Bottles",30,20,28,4,"Medium",2],["Solvent Drum Small",28,28,35,8,"Low",2],["Spill Control Kit",35,25,20,3,"High",3]],
+ Electronics:[["Wireless Mouse",12,8,5,0.2,"High",40],["Keyboard Carton",45,15,6,3,"Medium",10],["Power Banks Box",25,18,10,2,"High",20],["Router Pack",25,20,10,1.5,"Low",8]],
+ Packaging:[["Cardboard Boxes Bundle",40,30,10,3,"High",20],["Bubble Wrap Rolls",35,30,30,1,"Medium",1],["Packing Tape Carton",30,22,15,4,"Low",12],["Stretch Film Rolls",30,30,35,6,"Medium",4]]
+};
+/* Shelves: id, division, length, width, height, access level. Capacity is calculated from L x W x H. */
+const BASE=[["A-01","A",50,40,35,"Easy access"],["A-02","A",60,45,40,"Easy access"],["B-01","B",45,35,30,"Standard"],["B-02","B",40,35,30,"Standard"],["C-01","C",70,50,45,"High level"],["C-02","C",35,30,25,"High level"],["D-01","D",100,60,70,"Standard"]];
+const PLACED=["A-01","B-02","","C-01"];
+const PACK_TYPES=["Carton","Pallet","Sack","Drum","Crate","Box","Bundle"];
+const PACK_DEFAULT={Food:"Carton",Glassware:"Carton",Chemicals:"Carton",Electronics:"Carton",Packaging:"Bundle"};
+function packLabel(p){const n=Number(p.qty)||1,k=p.pack||"Pack";return n+" × "+k+(n>1?(/(x|s|ch|sh)$/i.test(k)?"es":"s"):"")}
+function seedFor(c){const cond=CATS[c].cond;
+ const sh=BASE.map(r=>({id:r[0],zone:r[1],length:r[2],width:r[3],height:r[4],level:r[5],condition:r[0]==="B-01"?"Standard":cond}));
+ const pr=SEED[c].map((r,i)=>({id:i+1,name:r[0],category:c,condition:cond,length:r[1],width:r[2],height:r[3],weight:r[4],priority:r[5],qty:r[6],pack:PACK_DEFAULT[c],shelf:"",status:"Unallocated"}));
+ pr.forEach((p,i)=>{const s=sh.find(x=>x.id===PLACED[i]);if(s&&!why(p,s,pr)){p.shelf=s.id;p.status="Allocated"}});
+ return{products:pr,shelves:sh}}
+const CONDS=["Cool and dry","Padded, shock-safe","Ventilated, hazard-rated","Dry, anti-static","Standard","Special"];
+function condOpts(sel){return CONDS.map(v=>`<option${v===sel?" selected":""}>${esc(v)}</option>`).join("")}
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+let cat=ls("ss_cat")||"",products=[],shelves=[],movements=[];
+function load(k,d){try{return JSON.parse(ls(k))||d}catch(e){return d}}
+/* "ss2_" keys: new data format (volume capacity + quantity). Old saved data from the previous version is ignored. */
+function loadCat(c){const s=seedFor(c);products=load("ss2_"+c+"_products",s.products);shelves=load("ss2_"+c+"_shelves",s.shelves);movements=load("ss2_"+c+"_movements",[])}
+function save(){if(!cat)return;lsSet("ss2_"+cat+"_products",JSON.stringify(products));lsSet("ss2_"+cat+"_shelves",JSON.stringify(shelves));lsSet("ss2_"+cat+"_movements",JSON.stringify(movements))}
+function sGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+function sSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+let curUser="";function userName(){return curUser||sGet("ss_user")||"Team WAVE"}
+function initials(n){const w=n.trim().split(/\s+/).filter(Boolean);return((w[0]?.[0]||"")+(w.length>1?w[w.length-1][0]:"")).toUpperCase()||"TW"}
+function setUser(){const n=userName();document.getElementById("greet").textContent="Good day, "+n+" 👋";const a=document.getElementById("avatar");a.textContent=initials(n);a.title=n}
+function showLogin(){document.getElementById("picker").classList.remove("show");document.getElementById("login").classList.add("show")}
+function doLogin(e){e.preventDefault();let f=new FormData(e.target),u=String(f.get("u")).trim().replace(/\s+/g," "),p=String(f.get("p")).trim(),err=document.getElementById("loginErr");
+ if(u.length<2){err.textContent="Please enter your name (at least 2 characters).";err.style.display="block"}
+ else if(p!==SHARED_PW){err.textContent="Incorrect password. Please try again.";err.style.display="block"}
+ else{sSet("ss_auth","1");sSet("ss_user",u);curUser=u;err.style.display="none";e.target.reset();document.getElementById("login").classList.remove("show");setUser();start()}}
+function logout(){sSet("ss_auth",null);sSet("ss_user",null);curUser="";go("dashboard");showLogin()}
+function start(){setUser();if(cat&&CATS[cat]){document.body.dataset.cat=cat;loadCat(cat);applyCat();renderAll()}else{cat="";openPicker()}}
+function openPicker(){document.getElementById("catGrid").innerHTML=Object.keys(CATS).map(c=>`<button class="catcard" data-cat="${c}" onclick="chooseCat('${c}')"><span class="caticon">${CATS[c].icon}</span><b>${c}</b><small>${esc(CATS[c].rule)}</small><em>${esc(CATS[c].cond)}</em></button>`).join("");document.getElementById("picker").classList.add("show")}
+function chooseCat(c){cat=c;lsSet("ss_cat",c);document.body.dataset.cat=c;loadCat(c);document.getElementById("picker").classList.remove("show");applyCat();go("dashboard");renderAll();toast(c+" warehouse selected")}
+function applyCat(){const c=CATS[cat];document.getElementById("catIcon").textContent=c.icon;document.getElementById("catName").textContent=cat;document.getElementById("dashEyebrow").textContent=cat.toUpperCase()+" WAREHOUSE";document.getElementById("dashSub").textContent="Here’s what’s happening in your "+cat.toLowerCase()+" storage.";document.getElementById("catBanner").innerHTML="<b>"+c.icon+" Storage rule for "+cat+":</b> "+esc(c.rule)+" Required shelf condition: <b>"+esc(c.cond)+"</b>.";document.getElementById("catPill").textContent=c.icon+" Category: "+cat}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---------- Volume-based capacity (all volumes in cm³, shown to staff as a % of shelf space) ---------- */
+function pctOf(v,cap){if(!cap||v<=0)return 0;const r=Math.round(v/cap*100);return r<1?1:Math.min(100,r)}
+function unitVol(p){return p.length*p.width*p.height}
+function pVol(p){return unitVol(p)*(Number(p.qty)||1)}
+function shelfCap(s){return s.length*s.width*s.height}
+function shelfProducts(s,list=products){return list.filter(p=>p.shelf===s.id)}
+function shelfUsed(s,list=products){return shelfProducts(s,list).reduce((a,p)=>a+pVol(p),0)}
+function shelfFree(s,list=products){return Math.max(0,shelfCap(s)-shelfUsed(s,list))}
+function totalCapacity(){return shelves.reduce((a,s)=>a+shelfCap(s),0)}
+function usedCapacity(){return shelves.reduce((a,s)=>a+shelfUsed(s),0)}
+function pct(){return totalCapacity()?Math.min(100,Math.round(usedCapacity()/totalCapacity()*100)):0}
+function toast(msg,ms){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",ms||2600)}
+
+/* ---------- Division limits + allocation checks ---------- */
+function zoneIssue(p,zid){const z=ZONES[zid];if(!z)return"";
+ const chk=[["Length",p.length,z.l,"cm"],["Width",p.width,z.w,"cm"],["Height",p.height,z.h,"cm"],["Weight",p.weight,z.kg,"kg"]];
+ for(const [n,v,r,u] of chk){if(v<r[0]||v>r[1])return n+" "+v+" "+u+" is outside Division "+zid+" limit ("+r[0]+"–"+r[1]+" "+u+")"}
+ return""}
+function need(p){return p.condition||CATS[cat].cond}
+function why(p,s,list=products){
+ if((s.condition||"Standard")!==need(p))return "Needs "+need(p)+" storage (shelf is "+(s.condition||"Standard")+")";
+ const z=zoneIssue(p,s.zone);if(z)return z;
+ if(p.length>s.length||p.width>s.width||p.height>s.height)return "Too large for shelf dimensions ("+s.length+" × "+s.width+" × "+s.height+" cm)";
+ const others=list.filter(x=>x.id!==p.id),free=Math.max(0,shelfCap(s)-shelfUsed(s,others)),req=pVol(p);
+ if(req>free){const rp=Math.max(1,Math.round(req/shelfCap(s)*100)),n=Number(p.qty)||1;return rp>100?"Too big for this shelf: these "+n+" pack(s) need "+rp+"% of its space, more than the whole shelf":"Not enough space: these "+n+" pack(s) need "+rp+"% of this shelf, but only "+pctOf(free,shelfCap(s))+"% is free"}
+ return""}
+
+function renderDashboard(){
+const alloc=products.filter(p=>p.shelf),units=products.reduce((a,p)=>a+(Number(p.qty)||1),0),free=Math.max(0,totalCapacity()-usedCapacity());
+document.getElementById("statProducts").textContent=products.length;document.getElementById("statProductsSub").innerHTML="<em>"+alloc.length+" allocated</em> • "+(products.length-alloc.length)+" unallocated • "+units+" packs";document.getElementById("statShelves").textContent=shelves.length;document.getElementById("statOccupied").textContent=pct()+"%";document.getElementById("statAvailable").textContent=(100-pct())+"%";document.getElementById("occupiedSub").textContent=alloc.reduce((a,p)=>a+(Number(p.qty)||1),0)+" packs stored";document.getElementById("ringPct").textContent=pct()+"%";document.getElementById("capacityRing").style.background=`conic-gradient(var(--accent) 0 ${pct()}%,#EADFCB ${pct()}% 100%)`;document.getElementById("usedUnits").textContent=pct()+"% full";document.getElementById("freeUnits").textContent=(100-pct())+"% free";document.getElementById("usedBar").style.width=pct()+"%";document.getElementById("freeBar").style.width=(100-pct())+"%";
+let recent=products.slice(-4).reverse();document.getElementById("recentProducts").innerHTML=recent.length?recent.map(p=>`<tr><td><span class="productname">${esc(p.name)}</span><span class="sub">ID #${p.id} • ${packLabel(p)}</span></td><td>${esc(p.category)}</td><td>${p.shelf||"—"}</td><td><span class="pill ${p.shelf?"good":"warn"}">${p.shelf?"Allocated":"Unallocated"}</span></td></tr>`).join(""):`<tr><td colspan="4" class="empty">No products yet.</td></tr>`;
+let alerts=getAlerts();document.getElementById("dashboardAlerts").innerHTML=alerts.slice(0,3).map(alertHTML).join("")||'<div class="empty">No alerts. Everything looks good.</div>';
+}
+function renderProducts(){let q=(document.getElementById("productSearch")?.value||"").toLowerCase();let rows=products.filter(p=>p.name.toLowerCase().includes(q));document.getElementById("productsTable").innerHTML=rows.length?rows.map(p=>`<tr><td><span class="productname">${esc(p.name)}</span><span class="sub">ID #${p.id}</span></td><td>${p.length} × ${p.width} × ${p.height} cm<span class="sub">Total weight ${Math.round(p.weight*(Number(p.qty)||1)*100)/100} kg</span></td><td>${packLabel(p)}</td><td>${p.weight} kg</td><td>${esc(p.category)}</td><td>${esc(need(p))}</td><td>${esc(p.priority)}</td><td>${p.shelf||"—"}</td><td><span class="pill ${p.shelf?"good":"warn"}">${p.shelf?"Allocated":"Unallocated"}</span></td><td><button class="btn" onclick="editProduct(${p.id})">Edit</button></td></tr>`).join(""):'<tr><td colspan="10" class="empty">No matching products found.</td></tr>'}
+function shelfStatus(s){const u=shelfUsed(s);return u>=shelfCap(s)?"Full":u===0?"Available":"Partial"}
+function renderZoneLimits(){document.getElementById("zoneLimits").innerHTML=Object.keys(ZONES).map(k=>{const z=ZONES[k];return `<tr><td><span class="productname">Division ${k}</span></td><td>${esc(z.label)}</td><td>${z.l[0]}–${z.l[1]} cm</td><td>${z.w[0]}–${z.w[1]} cm</td><td>${z.h[0]}–${z.h[1]} cm</td><td>${z.kg[0]}–${z.kg[1]} kg</td></tr>`}).join("")}
+function renderShelves(){renderZoneLimits();let q=(document.getElementById("shelfSearch")?.value||"").toLowerCase(),st=document.getElementById("shelfStatus")?.value||"";let list=shelves.filter(s=>s.id.toLowerCase().includes(q)&&(!st||shelfStatus(s)===st));document.getElementById("shelfGrid").innerHTML=list.length?list.map(s=>{let cap=shelfCap(s),used=shelfUsed(s),n=pctOf(used,cap),status=shelfStatus(s),ps=shelfProducts(s),units=ps.reduce((a,p)=>a+(Number(p.qty)||1),0);return `<div class="shelf"><div class="shelfhead"><b>${esc(s.id)}</b><span class="pill ${status==="Full"?"bad":status==="Available"?"good":"info"}">${status}</span></div><p>Division ${esc(s.zone)} • ${esc(s.level)} • ${esc(s.condition||"Standard")}</p><div class="bar"><i style="width:${n}%;background:${n>=90?"#C8402E":"var(--accent)"}"></i></div><div class="shelfmeta"><span>Space used</span><b>${n}% full</b></div><div class="shelfmeta"><span>Space left</span><b>${Math.max(0,100-n)}% free</b></div><div class="shelfmeta"><span>Products allocated</span><b>${ps.length} product${ps.length===1?"":"s"} • ${units} pack${units===1?"":"s"}</b></div><div class="shelfmeta"><span>Dimensions</span><span>${s.length} × ${s.width} × ${s.height} cm</span></div>${ps.length?'<div class="shelfprods">'+ps.map(p=>`<div class="shelfmeta"><span>${esc(p.name)} <button class="linkbtn" onclick="editProduct(${p.id})">Edit</button></span><span>${packLabel(p)} • ${pctOf(pVol(p),cap)}% of shelf</span></div>`).join("")+"</div>":""}</div>`}).join(""):'<div class="empty">No shelves match your search.</div>'}
+function fillAllocation(){let sel=document.getElementById("allocateProduct"),old=sel.value;sel.innerHTML='<option value="">Choose a product</option>'+products.map(p=>`<option value="${p.id}">${esc(p.name)} (×${p.qty||1})${p.shelf?" (already allocated)":""}</option>`).join("");if(products.some(p=>String(p.id)===old))sel.value=old}
+function showRecommendations(){let id=Number(document.getElementById("allocateProduct").value),p=products.find(x=>x.id===id),box=document.getElementById("recommendations");if(!p){box.innerHTML='<div class="empty">Choose a product to see matching shelf recommendations.</div>';return}
+let ok=[],no=[];shelves.forEach(s=>{let r=why(p,s);if(r){no.push({s,r});return}let free=shelfFree(s),score=2+(p.priority==="High"&&s.level==="Easy access"?3:0)+(p.priority==="Low"&&s.level==="High level"?1:0)+(free-pVol(p))/shelfCap(s);ok.push({...s,free,score})});ok.sort((a,b)=>b.score-a.score);
+let skipped=no.length?'<details style="margin-top:12px"><summary class="linkbtn" style="cursor:pointer">Why other shelves were skipped ('+no.length+')</summary>'+no.map(n=>`<div class="alert"><div class="alerticon">✕</div><div><b>${esc(n.s.id)}</b><small>${esc(n.r)}</small></div></div>`).join("")+'</details>':"";
+let none=!shelves.some(s=>(s.condition||"Standard")===need(p))?'No shelf provides "'+esc(need(p))+'" storage. Add a suitable shelf in Shelf Management.':'No shelf has enough free volume, or a matching division, for this product.';
+box.innerHTML=(ok.length?'<div class="recommend"><b>Storage requirement: '+esc(need(p))+'</b><br>Recommendations consider storage condition, division limits, free space and access priority. Select a shelf to confirm.</div>'+ok.map((s,i)=>`<div class="alert"><div class="alerticon">${i===0?"✦":"▤"}</div><div style="flex:1"><b>${esc(s.id)} ${i===0?'<span class="pill good">Best match</span>':""}</b><small>Division ${esc(s.zone)} • ${s.length} × ${s.width} × ${s.height} cm • ${pctOf(s.free,shelfCap(s))}% free now, ${pctOf(s.free-pVol(p),shelfCap(s))}% left after allocating • room for ${Math.floor(s.free/unitVol(p))} pack${Math.floor(s.free/unitVol(p))===1?"":"s"} like this • ${esc(s.level)} • ${esc(s.condition||"Standard")}</small></div><button class="btn primary" onclick="allocate(${p.id},'${s.id}')">Allocate</button></div>`).join(""):'<div class="empty">'+none+'<br><br><button class="btn primary" onclick="openModal(\'shelf\')">＋ Add shelf</button></div>'+splitBox(p))+skipped}
+function allocate(pid,sid){let p=products.find(x=>x.id===pid),s=shelves.find(x=>x.id===sid);if(!p||!s)return;if(p.shelf){toast("This product is already allocated. Record a movement first.");return}let r=why(p,s);if(r){toast("Allocation check failed: "+r,5000);return}p.shelf=s.id;p.status="Allocated";movements.unshift({date:new Date().toLocaleString(),product:p.name+" (×"+(p.qty||1)+")",type:"Allocated",location:s.id,note:"Shelf allocation confirmed by "+userName()});save();renderAll();fillAllocation();document.getElementById("allocateProduct").value=String(pid);showRecommendations();toast("Product allocated to "+sid)}
+/* ---------- Split allocation: spread one product's packs over several shelves ---------- */
+function splitPlan(p){const q=Number(p.qty)||1;if(q<2)return null;const one={...p,qty:1},c=[];
+shelves.forEach(s=>{if(why(one,s))return;const n=Math.min(q,Math.floor(shelfFree(s)/unitVol(p)));if(n>0)c.push({s,n,score:(p.priority==="High"&&s.level==="Easy access"?1000:0)+n})});
+c.sort((a,b)=>b.score-a.score);let left=q;const plan=[];for(const x of c){if(left<=0)break;const n=Math.min(left,x.n);plan.push({sid:x.s.id,n});left-=n}return{plan,left}}
+function splitBox(p){const r=splitPlan(p);if(!r||!r.plan.length)return"";const q=Number(p.qty)||1,txt=r.plan.map(x=>x.n+" on "+x.sid).join(", ");
+return '<div class="recommend"><b>✦ Split across shelves</b><br>'+(r.left>0?'Only '+(q-r.left)+' of '+q+' packs fit right now ('+txt+'). The other '+r.left+' will stay on the waiting list until you add a shelf or free up space.':'No single shelf can hold all '+q+' packs, but together they fit: '+txt+'.')+'<br><br><button class="btn primary" onclick="applySplit('+p.id+')">'+(r.left>0?'Allocate what fits':'Split and allocate')+'</button></div>'}
+function applySplit(pid){const p=products.find(x=>x.id===pid);if(!p||p.shelf)return;const r=splitPlan(p);if(!r||!r.plan.length){toast("No shelf can take even one pack.",4000);return}
+const base=p.name,tpl={...p},parts=r.plan.length+(r.left>0?1:0);let k=0;
+r.plan.forEach(x=>{let t;if(k===0)t=p;else{t={...tpl,id:Date.now()+k};products.push(t)}k++;t.name=base+" – part "+k+" of "+parts;t.qty=x.n;t.shelf=x.sid;t.status="Allocated";
+movements.unshift({date:new Date().toLocaleString(),product:t.name+" (×"+x.n+")",type:"Allocated",location:x.sid,note:"Split allocation confirmed by "+userName()})});
+if(r.left>0){products.push({...tpl,id:Date.now()+k+1,name:base+" – part "+parts+" of "+parts,qty:r.left,shelf:"",status:"Unallocated"})}
+save();renderAll();fillAllocation();document.getElementById("allocateProduct").value="";showRecommendations();
+toast(r.left>0?"Placed "+(Number(tpl.qty)-r.left)+" packs. "+r.left+" are waiting for space.":"Product split across "+r.plan.length+" shelves",4500)}
+function getAlerts(){let a=[];shelves.forEach(s=>{let cap=shelfCap(s),u=shelfUsed(s);if(u>=cap)a.push({title:"Shelf "+s.id+" is full",desc:"This shelf has no space left.",kind:"bad"});else if(u/cap>=.85)a.push({title:"Shelf "+s.id+" is nearly full",desc:"Only "+pctOf(cap-u,cap)+"% of the space is left. Review it before the next allocation.",kind:"warn"})});products.filter(p=>!p.shelf).forEach(p=>a.push({title:p.name+" is not allocated",desc:"Choose a suitable shelf to complete product placement.",kind:"warn"}));
+const wait=products.filter(p=>!p.shelf),wv=wait.reduce((x,p)=>x+pVol(p),0),tc=totalCapacity();
+if(tc&&(pct()>=90||(wait.length&&wv>Math.max(0,tc-usedCapacity()))))a.unshift({title:pct()>=100?"Warehouse is full":"Warehouse is "+pct()+"% full",desc:(wait.length?wait.length+" product(s) are waiting for space. ":"")+"Add a new shelf or dispatch stock to make room.",kind:"bad",action:true});
+return a}
+function alertHTML(a){return `<div class="alert"><div class="alerticon" style="${a.kind==="bad"?"background:#FBE4DC;color:#B53A2C":""}">${a.kind==="bad"?"!":"⚠"}</div><div><b>${esc(a.title)}</b><small>${esc(a.desc)}</small></div>${a.action?'<button class="btn primary" style="margin-left:auto;align-self:center;white-space:nowrap" onclick="openModal(\'shelf\')">＋ Add shelf</button>':""}</div>`}
+function renderAlerts(){document.getElementById("allAlerts").innerHTML=getAlerts().map(alertHTML).join("")||'<div class="empty">No alerts at the moment. All tracked shelves are within configured limits.</div>'}
+function renderMovements(){document.getElementById("movementTable").innerHTML=movements.length?movements.map(m=>`<tr><td>${esc(m.date)}</td><td class="productname">${esc(m.product)}</td><td><span class="pill ${m.type==="Allocated"?"good":m.type==="Removed"?"warn":"info"}">${esc(m.type)}</span></td><td>${esc(m.location||"—")}</td><td>${esc(m.note||"—")}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">No movements recorded yet.</td></tr>'}
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));document.getElementById("crumb").textContent=({dashboard:"Dashboard",products:"Products",shelves:"Shelf Management",allocation:"Smart Allocation",movements:"Stock Movements",alerts:"Alerts"})[id];if(id==="allocation")fillAllocation();if(id==="products")renderProducts();if(id==="shelves")renderShelves();if(id==="movements")renderMovements();if(id==="alerts")renderAlerts()}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
+function renderAll(){save();renderDashboard();renderProducts();renderShelves();renderMovements();renderAlerts()}
+function openModal(type){let body=document.getElementById("modalBody");document.getElementById("modalTitle").textContent=type==="product"?"Add a product":"Configure a shelf";if(type==="product"){body.innerHTML=`<form onsubmit="addProduct(event)"><div class="formgrid">
+<div class="formgroup full"><label>PRODUCT NAME</label><input name="name" required placeholder="e.g. ${SEED[cat][0][0]}"></div>
+<div class="formgroup"><label>LENGTH (CM)</label><input name="length" type="number" min="1" step="any" required></div><div class="formgroup"><label>WIDTH (CM)</label><input name="width" type="number" min="1" step="any" required></div>
+<div class="formgroup"><label>HEIGHT (CM)</label><input name="height" type="number" min="1" step="any" required></div><div class="formgroup"><label>WEIGHT OF 1 PACK (KG)</label><input name="weight" type="number" min=".01" step="any" required></div>
+<div class="formgroup"><label>BULK PACKING TYPE</label><select name="pack">${PACK_TYPES.map(k=>`<option${k===PACK_DEFAULT[cat]?" selected":""}>${k}</option>`).join("")}</select></div><div class="formgroup"><label>NUMBER OF PACKS</label><input name="qty" type="number" min="1" step="1" value="1" required></div><div class="formgroup"><label>ACCESS PRIORITY</label><select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+<div class="formgroup"><label>CATEGORY (LOCKED)</label><input name="category" value="${cat}" readonly class="ro"></div><div class="formgroup full"><label>STORAGE REQUIREMENT</label><select name="condition">${condOpts(CATS[cat].cond)}</select></div></div>
+<div class="recommend"><b>Bulk storage:</b> enter the length, width, height and weight of <b>one bulk pack</b> (for example one carton of chips). If you are storing 20 cartons of the same product, enter one carton’s size and put 20 in “Number of packs”. Space used on a shelf = length × width × height × number of packs. Each shelf division (A–D) only accepts packs inside its limits (see Shelf Management).</div><div id="formErr"></div>
+<div class="modalactions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Save product</button></div></form>`}
+else{body.innerHTML=`<form onsubmit="addShelf(event)"><div class="formgrid">
+<div class="formgroup"><label>SHELF ID</label><input name="id" required placeholder="e.g. D-02"></div><div class="formgroup"><label>DIVISION</label><select name="zone">${Object.keys(ZONES).map(k=>`<option value="${k}">${k} – ${esc(ZONES[k].label)}</option>`).join("")}</select></div>
+<div class="formgroup"><label>LENGTH (CM)</label><input name="length" type="number" min="1" step="any" required></div><div class="formgroup"><label>WIDTH (CM)</label><input name="width" type="number" min="1" step="any" required></div><div class="formgroup"><label>HEIGHT (CM)</label><input name="height" type="number" min="1" step="any" required></div>
+<div class="formgroup"><label>ACCESS LEVEL</label><select name="level"><option>Standard</option><option>Easy access</option><option>High level</option></select></div><div class="formgroup full"><label>STORAGE CONDITION</label><select name="condition">${condOpts(CATS[cat].cond)}</select></div></div>
+<div class="recommend">Capacity is calculated automatically from length × width × height.</div>
+<div class="modalactions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Save shelf</button></div></form>`}
+document.getElementById("modalback").classList.add("show")}
+function closeModal(){document.getElementById("modalback").classList.remove("show")}
+function addProduct(e){e.preventDefault();let f=new FormData(e.target),p={id:Date.now(),name:f.get("name").trim(),length:+f.get("length"),width:+f.get("width"),height:+f.get("height"),weight:+f.get("weight"),qty:Math.floor(+f.get("qty")),pack:f.get("pack")||"Carton",category:cat,condition:f.get("condition")||CATS[cat].cond,priority:f.get("priority"),shelf:"",status:"Unallocated"},err=document.getElementById("formErr");
+ if(!p.name||!(p.qty>=1)||!(p.length>0)||!(p.width>0)||!(p.height>0)||!(p.weight>0)){err.className="formerr";err.textContent="Please enter a name, positive dimensions and weight, and a quantity of at least 1.";return}
+ if(!Object.keys(ZONES).some(z=>!zoneIssue(p,z))){err.className="formerr";err.innerHTML="<b>Not added.</b> This product is outside the limits of every shelf division:<br>"+Object.keys(ZONES).map(z=>"• "+esc(zoneIssue(p,z))).join("<br>");return}
+ products.push(p);save();closeModal();renderAll();toast("Product added successfully")}
+function addShelf(e){e.preventDefault();let f=new FormData(e.target),id=f.get("id").trim().toUpperCase();if(shelves.some(s=>s.id.toUpperCase()===id)){toast("That shelf ID already exists.");return}let s={id,zone:f.get("zone"),length:+f.get("length"),width:+f.get("width"),height:+f.get("height"),level:f.get("level"),condition:f.get("condition")};shelves.push(s);save();closeModal();renderAll();toast("Shelf configured successfully")}
+function openMovement(){let allocated=products.filter(p=>p.shelf);if(!allocated.length){toast("No allocated products available to move.");return}document.getElementById("modalTitle").textContent="Record stock removal";document.getElementById("modalBody").innerHTML=`<form onsubmit="removeProduct(event)"><div class="formgroup"><label>SELECT PRODUCT TO REMOVE</label><select class="field" style="width:100%" name="pid">${allocated.map(p=>`<option value="${p.id}">${esc(p.name)} (×${p.qty||1}) — ${esc(p.shelf)}</option>`).join("")}</select></div><div class="formgroup" style="margin-top:12px"><label>NOTE</label><input name="note" placeholder="e.g. Moved for dispatch"></div><div class="modalactions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Record removal</button></div></form>`;document.getElementById("modalback").classList.add("show")}
+function removeProduct(e){e.preventDefault();let f=new FormData(e.target),p=products.find(x=>x.id===+f.get("pid"));if(!p||!p.shelf)return;let old=p.shelf;p.shelf="";p.status="Unallocated";movements.unshift({date:new Date().toLocaleString(),product:p.name+" (×"+(p.qty||1)+")",type:"Removed",location:old,note:(f.get("note")||"Stock removed")+" — by "+userName()});save();closeModal();renderAll();toast("Stock movement recorded")}
+/* ---------- Edit a product (e.g. lower the number of packs when some are dispatched) ---------- */
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;
+ document.getElementById("modalTitle").textContent="Edit product";
+ document.getElementById("modalBody").innerHTML=`<form onsubmit="saveProduct(event)"><input type="hidden" name="id" value="${p.id}"><div class="formgrid">
+<div class="formgroup full"><label>PRODUCT NAME</label><input name="name" required value="${esc(p.name)}"></div>
+<div class="formgroup"><label>BULK PACKING TYPE</label><select name="pack">${PACK_TYPES.map(k=>`<option${k===(p.pack||"Carton")?" selected":""}>${k}</option>`).join("")}</select></div><div class="formgroup"><label>NUMBER OF PACKS</label><input name="qty" type="number" min="1" step="1" value="${Number(p.qty)||1}" required></div>
+<div class="formgroup"><label>LENGTH OF 1 PACK (CM)</label><input name="length" type="number" min="1" step="any" value="${p.length}" required></div><div class="formgroup"><label>WIDTH OF 1 PACK (CM)</label><input name="width" type="number" min="1" step="any" value="${p.width}" required></div>
+<div class="formgroup"><label>HEIGHT OF 1 PACK (CM)</label><input name="height" type="number" min="1" step="any" value="${p.height}" required></div><div class="formgroup"><label>WEIGHT OF 1 PACK (KG)</label><input name="weight" type="number" min=".01" step="any" value="${p.weight}" required></div>
+<div class="formgroup"><label>ACCESS PRIORITY</label><select name="priority">${["Medium","High","Low"].map(v=>`<option${v===p.priority?" selected":""}>${v}</option>`).join("")}</select></div><div class="formgroup"><label>STORAGE REQUIREMENT</label><select name="condition">${condOpts(need(p))}</select></div></div>
+<div class="recommend">${p.shelf?"Currently stored on shelf <b>"+esc(p.shelf)+"</b>. ":"Not allocated to a shelf yet. "}If some packs were used or dispatched, lower the <b>number of packs</b> here and save. To take the whole product off its shelf, use “Record movement”.</div><div id="formErr"></div>
+<div class="modalactions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Save changes</button></div></form>`;
+ document.getElementById("modalback").classList.add("show")}
+function saveProduct(e){e.preventDefault();const f=new FormData(e.target),p=products.find(x=>x.id===+f.get("id")),err=document.getElementById("formErr");if(!p)return;
+ const u={...p,name:String(f.get("name")).trim(),pack:f.get("pack")||"Carton",qty:Math.floor(+f.get("qty")),length:+f.get("length"),width:+f.get("width"),height:+f.get("height"),weight:+f.get("weight"),priority:f.get("priority"),condition:f.get("condition")};
+ if(!u.name||!(u.qty>=1)||!(u.length>0)||!(u.width>0)||!(u.height>0)||!(u.weight>0)){err.className="formerr";err.textContent="Please enter a name, positive sizes and weight, and at least 1 pack.";return}
+ let r="";
+ if(p.shelf){const sh=shelves.find(x=>x.id===p.shelf);const w=sh?why(u,sh):"";if(w)r="Not saved: "+w+" (shelf "+sh.id+"). Lower the number of packs or move the product first."}
+ else if(!Object.keys(ZONES).some(z=>!zoneIssue(u,z)))r="Not saved: this product is outside the limits of every shelf division.";
+ if(r){err.className="formerr";err.textContent=r;return}
+ const oldQ=Number(p.qty)||1,oldPack=p.pack||"Carton";Object.assign(p,u);
+ const qtyChanged=oldQ!==u.qty;
+ movements.unshift({date:new Date().toLocaleString(),product:p.name,type:qtyChanged?"Quantity updated":"Edited",location:p.shelf||"—",note:(qtyChanged?"Packs changed from "+oldQ+" to "+u.qty:"Product details updated")+" by "+userName()});
+ save();closeModal();renderAll();toast(qtyChanged?"Updated: "+p.name+" now "+packLabel(p):"Product updated")}
+/* Submit handling that also works inside sandboxed previews, where the browser blocks normal form submission */
+function submitForm(f){if(!f.reportValidity())return;if(f.onsubmit)f.onsubmit({preventDefault(){},target:f})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("form button");if(!b||(b.getAttribute("type")||"submit")!=="submit")return;e.preventDefault();submitForm(b.form)});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const t=e.target;if(t&&t.tagName==="INPUT"&&t.type!=="checkbox"&&t.form){e.preventDefault();submitForm(t.form)}});
+if(sGet("ss_auth")==="1")start();else showLogin();
+</script>
+</body>
+</html>
