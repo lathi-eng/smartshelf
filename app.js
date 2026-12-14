@@ -384,6 +384,7 @@ function completeLogout(shiftSummary) {
 function start() {
   document.getElementById("showcaseHero").style.display = "none";
   document.getElementById("appShell").style.display = "flex";
+  window.scrollTo({ top: 0 });
   if (!curSessionId || !sessions.some(s => s.id === curSessionId)) {
     const now = Date.now();
     curSessionId = "sess-" + now + "-" + Math.random().toString(36).slice(2, 6);
@@ -998,7 +999,13 @@ function saveProduct(e) {
 /* KV Freight Scroll Hero Controller */
 const KV_CLIP_1080 = "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4";
 const KV_CLIP_720 = "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4";
-let kvState = { vw: 1440, vh: 960, clipTop: 0, clipH: 960, aPx: 2300, bPx: 960, stripTravel: 0, targetTime: 0, currentTime: 0, lastScrollY: 0, lastTimeMs: performance.now(), smoothedSpeed: 0 };
+const KV_VIEWPORTS = 1.15;
+let kvState = {
+  vw: 1440, vh: 960, clipTop: 0, clipH: 960,
+  aPx: 1100, bPx: 960, stripTravel: 0, giantTravel: 1200,
+  manualOffset: 0, targetTime: 0, currentTime: 0,
+  lastScrollY: 0, lastTimeMs: performance.now(), smoothedSpeed: 0
+};
 
 function kvEnsureVideoSrc() {
   const v = document.getElementById("kvVideo");
@@ -1010,70 +1017,17 @@ function kvEnsureVideoSrc() {
   }
 }
 
-function kvLayout() {
-  const track = document.getElementById("showcaseHero");
-  const video = document.getElementById("kvVideo");
-  const strip = document.getElementById("kvStrip");
-  if (!track || !video || !strip || track.style.display === "none") return;
-
-  kvEnsureVideoSrc();
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const u = Math.min(vw / 1440, vh / 960);
-  track.style.setProperty("--u", u + "px");
-
-  let clipW, clipH, clipLeft, clipTop;
-  if (vw <= 768 || vw <= vh) {
-    clipW = 1.55 * vw;
-    clipH = clipW * (1080 / 1920);
-    clipLeft = 0.5 * vw - 0.4 * clipW;
-    clipTop = 0.44 * vh - 0.448 * clipH;
-  } else {
-    const scale = Math.max(vw / 1920, vh / 1080);
-    clipW = 1920 * scale;
-    clipH = 1080 * scale;
-    clipLeft = (vw - clipW) / 2;
-    clipTop = (vh - clipH) / 2;
-  }
-
-  video.style.width = clipW + "px";
-  video.style.height = clipH + "px";
-  video.style.left = clipLeft + "px";
-  video.style.top = clipTop + "px";
-
-  track.style.setProperty("--edge-px", (clipTop + 0.448 * clipH) + "px");
-  const aPx = 2.4 * vh;
-  const stripWidth = strip.scrollWidth;
-  const bPx = ((stripWidth + 0.45 * vw) / Math.max(vw, 320)) * 1.1 * vh;
-  track.style.height = (vh + aPx + bPx) + "px";
-
-  kvState.vw = vw;
-  kvState.vh = vh;
-  kvState.clipTop = clipTop;
-  kvState.clipH = clipH;
-  kvState.aPx = aPx;
-  kvState.bPx = bPx;
-  kvState.stripTravel = Math.max(0, stripWidth - vw * 0.88);
-  kvOnScroll();
-}
-
-function kvOnScroll() {
+function kvApplyTransforms() {
   const track = document.getElementById("showcaseHero");
   if (!track || track.style.display === "none") return;
   const sy = window.scrollY;
-  const now = performance.now();
-  const dt = Math.max(16, now - kvState.lastTimeMs);
-  const dy = Math.abs(sy - kvState.lastScrollY);
-  const instant = Math.min(99, dy / dt / 0.032);
-  kvState.smoothedSpeed = kvState.smoothedSpeed * 0.8 + instant * 0.2;
-  kvState.lastScrollY = sy;
-  kvState.lastTimeMs = now;
 
   const pA = Math.min(1, Math.max(0, sy / Math.max(1, kvState.aPx)));
   kvState.targetTime = pA * 4.04;
 
   const introOpen = pA < 0.14;
   const started = pA > 0.04;
-  const settled = pA >= 0.92;
+  const settled = pA >= 0.88;
 
   const heroIntro = document.getElementById("kvHeroIntro");
   const giantWrap = document.getElementById("kvGiantWrap");
@@ -1102,11 +1056,93 @@ function kvOnScroll() {
   }
 
   const pB = Math.min(1, Math.max(0, (sy - kvState.aPx) / Math.max(1, kvState.bPx)));
-  if (strip) strip.style.transform = `translate3d(${-pB * kvState.stripTravel}px, 0, 0)`;
+  if (pA < 0.82) kvState.manualOffset = 0;
+
+  const rawX = pB * kvState.stripTravel + kvState.manualOffset;
+  const clampedX = Math.min(kvState.stripTravel, Math.max(0, rawX));
+  kvState.manualOffset = clampedX - pB * kvState.stripTravel;
+
+  if (strip) strip.style.transform = `translate3d(${-clampedX}px, 0, 0)`;
   if (giant) {
-    const gTravel = Math.max(kvState.vw * 0.9, giant.scrollWidth * 0.52);
-    giant.style.transform = `translate3d(${kvState.vw * 0.14 - pB * gTravel}px, 0, 0)`;
+    const hProgress = kvState.stripTravel > 0 ? clampedX / kvState.stripTravel : pB;
+    giant.style.transform = `translate3d(${kvState.vw * 0.14 - hProgress * kvState.giantTravel}px, 0, 0)`;
   }
+}
+
+function kvLayout() {
+  const track = document.getElementById("showcaseHero");
+  const scene = track?.querySelector(".kv-scene");
+  const video = document.getElementById("kvVideo");
+  const strip = document.getElementById("kvStrip");
+  const giant = document.getElementById("kvGiant");
+  if (!track || !video || !strip || track.style.display === "none") return;
+
+  kvEnsureVideoSrc();
+  const vw = window.innerWidth;
+  const vh = (scene && scene.clientHeight) || window.innerHeight;
+  const u = Math.min(vw / 1440, vh / 960);
+  track.style.setProperty("--u", u + "px");
+
+  let clipW, clipH, clipLeft, clipTop;
+  if (vw <= 768 || vw <= vh) {
+    clipW = 1.55 * vw;
+    clipH = clipW * (1080 / 1920);
+    clipLeft = 0.5 * vw - 0.4 * clipW;
+    clipTop = 0.44 * vh - 0.448 * clipH;
+  } else {
+    const scale = Math.max(vw / 1920, vh / 1080);
+    clipW = 1920 * scale;
+    clipH = 1080 * scale;
+    clipLeft = (vw - clipW) / 2;
+    clipTop = (vh - clipH) / 2;
+  }
+
+  video.style.width = clipW + "px";
+  video.style.height = clipH + "px";
+  video.style.left = clipLeft + "px";
+  video.style.top = clipTop + "px";
+
+  track.style.setProperty("--edge-px", (clipTop + 0.448 * clipH) + "px");
+  const aPx = KV_VIEWPORTS * vh;
+  const stripWidth = strip.scrollWidth;
+  const padLeft = parseFloat(getComputedStyle(strip).paddingLeft) || 24;
+  const stripTravel = Math.max(0, stripWidth - vw + padLeft);
+  const bPx = Math.max(vh * 0.85, (stripTravel / Math.max(vw, 320)) * vh * 0.9);
+  const giantTravel = giant ? Math.max(vw * 0.85, giant.scrollWidth * 0.52) : vw;
+
+  track.style.height = (vh + aPx + bPx) + "px";
+
+  kvState.vw = vw;
+  kvState.vh = vh;
+  kvState.clipTop = clipTop;
+  kvState.clipH = clipH;
+  kvState.aPx = aPx;
+  kvState.bPx = bPx;
+  kvState.stripTravel = stripTravel;
+  kvState.giantTravel = giantTravel;
+  kvApplyTransforms();
+}
+
+function kvOnScroll() {
+  const track = document.getElementById("showcaseHero");
+  if (!track || track.style.display === "none") return;
+  const sy = window.scrollY;
+  const now = performance.now();
+  const dt = Math.max(16, now - kvState.lastTimeMs);
+  const dy = Math.abs(sy - kvState.lastScrollY);
+  const instant = Math.min(99, dy / dt / 0.032);
+  kvState.smoothedSpeed = kvState.smoothedSpeed * 0.8 + instant * 0.2;
+  kvState.lastScrollY = sy;
+  kvState.lastTimeMs = now;
+  kvApplyTransforms();
+}
+
+function nudgeKvStrip(deltaPx) {
+  if (window.scrollY < kvState.aPx * 0.9) {
+    window.scrollTo({ top: kvState.aPx + 24, behavior: "smooth" });
+  }
+  kvState.manualOffset += deltaPx;
+  kvApplyTransforms();
 }
 
 function kvTick() {
@@ -1135,14 +1171,78 @@ function kvTick() {
 }
 
 function scrollToKvServices() {
-  window.scrollTo({ top: 2.4 * window.innerHeight + 0.32 * window.innerHeight, behavior: "smooth" });
+  kvState.manualOffset = 0;
+  const vh = kvState.vh || window.innerHeight;
+  window.scrollTo({ top: KV_VIEWPORTS * vh + Math.min(180, vh * 0.18), behavior: "smooth" });
 }
+
+(function bindKvHorizontalControls() {
+  const band = document.getElementById("kvBand");
+  if (!band) return;
+  let dragging = false, startX = 0, startY = 0, startManual = 0, horizontalLocked = null;
+
+  band.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startManual = kvState.manualOffset;
+    horizontalLocked = null;
+  }, { passive: true });
+
+  band.addEventListener("touchmove", function (e) {
+    if (e.touches.length !== 1) return;
+    const dx = startX - e.touches[0].clientX;
+    const dy = startY - e.touches[0].clientY;
+    if (horizontalLocked === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      horizontalLocked = Math.abs(dx) > Math.abs(dy);
+    }
+    if (horizontalLocked) {
+      e.preventDefault();
+      kvState.manualOffset = startManual + dx * 1.15;
+      kvApplyTransforms();
+    }
+  }, { passive: false });
+
+  band.addEventListener("mousedown", function (e) {
+    if (e.target.closest("button, a")) return;
+    dragging = true;
+    startX = e.clientX;
+    startManual = kvState.manualOffset;
+    band.classList.add("is-grabbing");
+  });
+
+  window.addEventListener("mousemove", function (e) {
+    if (!dragging) return;
+    kvState.manualOffset = startManual + (startX - e.clientX) * 1.1;
+    kvApplyTransforms();
+  });
+
+  window.addEventListener("mouseup", function () {
+    if (!dragging) return;
+    dragging = false;
+    band.classList.remove("is-grabbing");
+  });
+
+  band.addEventListener("wheel", function (e) {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+      e.preventDefault();
+      kvState.manualOffset += e.deltaX;
+      kvApplyTransforms();
+    }
+  }, { passive: false });
+})();
 
 window.addEventListener("resize", kvLayout);
 window.addEventListener("scroll", kvOnScroll, { passive: true });
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(kvLayout);
+}
+if (typeof ResizeObserver !== "undefined" && document.getElementById("kvStrip")) {
+  new ResizeObserver(kvLayout).observe(document.getElementById("kvStrip"));
+}
 document.getElementById("kvVideo")?.addEventListener("loadedmetadata", function () {
   this.pause();
-  kvOnScroll();
+  kvApplyTransforms();
 });
 requestAnimationFrame(kvTick);
 
