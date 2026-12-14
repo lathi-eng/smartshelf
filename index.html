@@ -7,11 +7,146 @@
   <meta name="description" content="SmartShelf industrial warehouse shelf allocation, division A–D capacity validation, 2D rack management, and staff shift tracker." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app">
+  <!-- Scroll-Driven Freight Showcase Hero -->
+  <div class="kv-track" id="showcaseHero">
+    <header class="kv-nav">
+      <a href="#top" onclick="event.preventDefault();window.scrollTo({top:0,behavior:'smooth'})" class="kv-brand">SmartShelf</a>
+      <nav class="kv-nav-links" aria-label="Primary navigation">
+        <button type="button" onclick="scrollToKvServices()" class="kv-nav-link">Services</button>
+        <button type="button" onclick="openShowcaseLogin('staff')" class="kv-nav-link">Staff Sign In</button>
+        <button type="button" onclick="openShowcaseLogin('owner')" class="kv-nav-link">Owner Portal</button>
+      </nav>
+      <div class="kv-nav-actions">
+        <button type="button" onclick="openShowcaseLogin('staff')" class="kv-nav-cta">Open Workspace</button>
+      </div>
+    </header>
+
+    <div class="kv-scene">
+      <div class="kv-scene-bg-band" id="kvBgBand" style="top:82.9%"></div>
+      <video
+        id="kvVideo"
+        class="kv-video"
+        poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg"
+        muted
+        playsinline
+        preload="auto"
+      ></video>
+
+      <div class="kv-giant-wrap" id="kvGiantWrap" style="opacity:0">
+        <div class="kv-giant" id="kvGiant">OUR SERVICES</div>
+      </div>
+
+      <!-- First-Screen Prominent Hero Block -->
+      <div class="kv-hero-intro" id="kvHeroIntro">
+        <div class="kv-hero-panel">
+          <div class="kv-hero-kicker">
+            <span>Team WAVE</span>
+            <span aria-hidden="true">·</span>
+            <span>Divisions A–D</span>
+            <span aria-hidden="true">·</span>
+            <span>Warehouse Operations</span>
+          </div>
+          <h1 class="kv-hero-headline">
+            SMART STORAGE.<br />
+            <span class="cobalt">CLEAR VISIBILITY.</span>
+          </h1>
+          <p class="kv-hero-sub">
+            Validate per-pack dimensions across Divisions A–D, map live 2D rack capacity, and log every staff shift with full owner oversight.
+          </p>
+          <div class="kv-hero-actions">
+            <button type="button" onclick="openShowcaseLogin('staff')" class="kv-hero-btn-primary">
+              <span>Staff Sign In →</span>
+            </button>
+            <button type="button" onclick="openShowcaseLogin('owner')" class="kv-hero-btn-secondary">
+              <span>Owner Portal</span>
+            </button>
+            <button type="button" onclick="scrollToKvServices()" class="kv-hero-btn-ghost">
+              <span>Services ↓</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kv-speed" id="kvSpeed" style="opacity:0">00 KM/H</div>
+
+      <div class="kv-scroll-cue" id="kvScrollCue">
+        <span>SCROLL TO EXPLORE SERVICES ↓</span>
+      </div>
+
+      <div class="kv-band" id="kvBand" style="opacity:0;pointer-events:none">
+        <div class="kv-strip" id="kvStrip">
+          <div class="kv-lead">
+            <h2 class="kv-lead-title">
+              EVERYTHING YOUR<br />
+              WAREHOUSE NEEDS.<br />
+              <span class="cobalt">UNDER ONE SYSTEM.</span>
+            </h2>
+            <div class="kv-lead-copy">
+              <p>From receiving to division validation, from 2D rack elevation to final dispatch, SmartShelf brings structured engineering discipline to every storage bay.</p>
+              <p>One integrated workspace means strict condition locking, zero overflow errors, and full shift accountability from floor staff to warehouse owner.</p>
+            </div>
+          </div>
+
+          <div class="kv-cards">
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M19 4L33 11.5V26.5L19 34L5 26.5V11.5L19 4Z" />
+                <path d="M5 11.5L19 19L33 11.5" />
+                <path d="M19 19V34" />
+              </svg>
+              <h3 class="kv-card-title">DIVISION A–D<br />BOUNDS</h3>
+              <p class="kv-card-desc">Automated per-pack length, width, height, and weight checks enforce structural safety across Divisions A through D.</p>
+            </article>
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="4" y="5" width="30" height="28" rx="2" />
+                <path d="M4 14H34M4 23H34M14 5V33M24 5V33" />
+              </svg>
+              <h3 class="kv-card-title">2D RACK<br />MAPPING</h3>
+              <p class="kv-card-desc">Interactive volumetric bay elevation renders live SKU fill segments, free capacity, and instant bay inspection.</p>
+            </article>
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="19" cy="19" r="14" />
+                <path d="M23.5 14.5L16.5 16.5L14.5 23.5L21.5 21.5L23.5 14.5Z" />
+              </svg>
+              <h3 class="kv-card-title">SMART<br />ALLOCATION</h3>
+              <p class="kv-card-desc">Ranked shelf matching and multi-bay split plans optimize easy-access bays for high-priority stock.</p>
+            </article>
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M6 13H29M24 8L29 13L24 18" />
+                <path d="M32 25H9M14 20L9 25L14 30" />
+              </svg>
+              <h3 class="kv-card-title">STOCK<br />MOVEMENTS</h3>
+              <p class="kv-card-desc">Every allocation, carton quantity adjustment, and dispatch removal writes to a persistent warehouse ledger.</p>
+            </article>
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="8" y="6" width="22" height="27" rx="2" />
+                <path d="M14 6V4H24V6" />
+                <path d="M13 15H25M13 21H25M13 27H20" />
+              </svg>
+              <h3 class="kv-card-title">STAFF SHIFT<br />TRACKER</h3>
+              <p class="kv-card-desc">Mandatory logout handover notes, session timestamps, and a dedicated Owner Portal for shift oversight.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="kv-bottom-bar" id="kvBottomBar">
+          <button type="button" onclick="scrollToKvServices()" class="kv-outline-btn">Services Strip</button>
+          <button type="button" onclick="openShowcaseLogin('owner')" class="kv-outline-btn">Owner Portal</button>
+          <button type="button" onclick="openShowcaseLogin('staff')" class="kv-cobalt-btn">Staff Sign In →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="appShell" style="display:none">
     <aside class="sidebar">
       <div class="brand">
         <div class="brandmark">S</div>
@@ -31,6 +166,7 @@
         <button data-view="alerts"><span class="ico">!</span><span class="navtext">Alerts</span><span class="navbadge" id="navAlertBadge"></span></button>
       </nav>
       <div class="sidebar-foot">
+        <button type="button" class="showcase-btn" onclick="openShowcasePreview()">✦ Freight Showcase</button>
         <b>Smart storage. Clear visibility.</b>
         Division A–D shelf allocation system.<br /><br />© 2026 Team WAVE
       </div>
@@ -68,22 +204,22 @@
           <div class="stats">
             <div class="stat">
               <div class="stat-top">Active staff now <span class="stat-icon">●</span></div>
-              <strong class="mono" id="ownerActiveCount">0</strong>
+              <strong class="anton-num" id="ownerActiveCount">0</strong>
               <small>Currently signed-in sessions</small>
             </div>
             <div class="stat">
               <div class="stat-top">Total logged shifts <span class="stat-icon">▤</span></div>
-              <strong class="mono" id="ownerTotalShifts">0</strong>
+              <strong class="anton-num" id="ownerTotalShifts">0</strong>
               <small>All recorded login/logout sessions</small>
             </div>
             <div class="stat">
               <div class="stat-top">Staff actions tracked <span class="stat-icon">✦</span></div>
-              <strong class="mono" id="ownerTotalActions">0</strong>
+              <strong class="anton-num" id="ownerTotalActions">0</strong>
               <small>Inventory, shelf &amp; auth events</small>
             </div>
             <div class="stat">
               <div class="stat-top">Avg shift duration <span class="stat-icon">◷</span></div>
-              <strong class="mono" id="ownerAvgDuration">—</strong>
+              <strong class="anton-num" id="ownerAvgDuration">—</strong>
               <small>Across completed staff shifts</small>
             </div>
           </div>
@@ -171,22 +307,22 @@
           <div class="stats">
             <div class="stat">
               <div class="stat-top">Total products <span class="stat-icon">▣</span></div>
-              <strong class="mono" id="statProducts">0</strong>
+              <strong class="anton-num" id="statProducts">0</strong>
               <small id="statProductsSub">Products registered in system</small>
             </div>
             <div class="stat">
               <div class="stat-top">Total shelves <span class="stat-icon">▤</span></div>
-              <strong class="mono" id="statShelves">0</strong>
+              <strong class="anton-num" id="statShelves">0</strong>
               <small>Configured storage bays across A–D</small>
             </div>
             <div class="stat">
               <div class="stat-top">Occupied capacity <span class="stat-icon">◉</span></div>
-              <strong class="mono" id="statOccupied">0%</strong>
+              <strong class="anton-num" id="statOccupied">0%</strong>
               <small><em id="occupiedSub">0 packs stored</em></small>
             </div>
             <div class="stat">
               <div class="stat-top">Available capacity <span class="stat-icon">⌂</span></div>
-              <strong class="mono" id="statAvailable">0%</strong>
+              <strong class="anton-num" id="statAvailable">0%</strong>
               <small>Volumetric shelf space still open</small>
             </div>
           </div>
@@ -208,7 +344,7 @@
                   <div class="legendrow"><span>Occupied capacity</span><b class="mono" id="usedUnits">0%</b></div>
                   <div class="bar"><i id="usedBar" style="width:0%"></i></div>
                   <div class="legendrow"><span>Available capacity</span><b class="mono" id="freeUnits">0%</b></div>
-                  <div class="bar"><i id="freeBar" style="width:0%;background:#94a3b8"></i></div>
+                  <div class="bar"><i id="freeBar" style="width:0%;background:#475063"></i></div>
                   <div class="legend-meta mono" id="volumeMeta">0 L used / 0 L total</div>
                 </div>
               </div>
@@ -471,14 +607,15 @@
     </div>
   </div>
 
-  <!-- Login Screen -->
-  <div class="loginwrap" id="login">
+  <!-- Login Modal Overlay -->
+  <div class="loginwrap" id="login" onclick="if(event.target===this)closeLoginModal()">
     <div class="loginbox">
       <div class="loginside">
         <div class="brandmark">S</div>
-        <h2>SmartShelf</h2>
-        <p>Smart storage. Clear visibility.</p>
+        <h2 class="anton-hero">SMART STORAGE.<br /><span style="color:#2f63ff">CLEAR VISIBILITY.</span></h2>
+        <p>Industrial shelf allocation with Division A–D dimension bounds, volumetric bay validation, and staff shift activity tracking.</p>
         <small>TEAM WAVE · IDT LAB</small>
+        <button type="button" class="back-showcase-link" onclick="closeLoginModal()">← Back to Freight Showcase</button>
       </div>
       <form class="loginform" onsubmit="doLogin(event)">
         <div class="eyebrow" id="loginRoleEyebrow">WAREHOUSE STAFF ACCESS</div>
@@ -501,7 +638,7 @@
   <div class="picker" id="picker">
     <div class="pickerbox">
       <div class="eyebrow">TEAM WAVE · SMARTSHELF</div>
-      <h1>Choose your warehouse category</h1>
+      <h1 class="anton-hero">Choose your warehouse category</h1>
       <p>SmartShelf manages one product category at a time with dedicated storage rules, shelves, and division bounds.</p>
       <div class="catgrid" id="catGrid"></div>
     </div>
