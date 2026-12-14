@@ -246,6 +246,22 @@ function setLoginRole(r) {
   document.getElementById("loginErr").style.display = "none";
 }
 
+function openShowcaseLogin(role) {
+  setLoginRole(role || "staff");
+  showLogin();
+}
+
+function closeLoginModal() {
+  document.getElementById("login").classList.remove("show");
+}
+
+function openShowcasePreview() {
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("showcaseHero").style.display = "block";
+  window.scrollTo({ top: 0 });
+  kvLayout();
+}
+
 function showLogin() {
   document.getElementById("picker").classList.remove("show");
   document.getElementById("login").classList.add("show");
@@ -357,11 +373,17 @@ function completeLogout(shiftSummary) {
   curUser = "";
   curRole = "staff";
   curSessionId = "";
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("showcaseHero").style.display = "block";
+  window.scrollTo({ top: 0 });
+  kvLayout();
   go("dashboard");
   showLogin();
 }
 
 function start() {
+  document.getElementById("showcaseHero").style.display = "none";
+  document.getElementById("appShell").style.display = "flex";
   if (!curSessionId || !sessions.some(s => s.id === curSessionId)) {
     const now = Date.now();
     curSessionId = "sess-" + now + "-" + Math.random().toString(36).slice(2, 6);
@@ -576,7 +598,7 @@ function renderDashboard() {
   document.getElementById("statAvailable").textContent = (100 - occ) + "%";
   document.getElementById("occupiedSub").textContent = alloc.reduce((a, p) => a + (Number(p.qty) || 1), 0) + " packs stored";
   document.getElementById("ringPct").textContent = occ + "%";
-  document.getElementById("capacityRing").style.background = `conic-gradient(var(--accent) 0 ${occ}%, #e2e8f0 ${occ}% 100%)`;
+  document.getElementById("capacityRing").style.background = `conic-gradient(var(--accent) 0 ${occ}%, #242834 ${occ}% 100%)`;
   document.getElementById("usedUnits").textContent = occ + "% full";
   document.getElementById("freeUnits").textContent = (100 - occ) + "% free";
   document.getElementById("usedBar").style.width = occ + "%";
@@ -973,5 +995,160 @@ function saveProduct(e) {
   toast(qtyChanged ? "Updated: " + p.name + " now " + packLabel(p) : "Product updated");
 }
 
+/* KV Freight Scroll Hero Controller */
+const KV_CLIP_1080 = "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4";
+const KV_CLIP_720 = "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4";
+let kvState = { vw: 1440, vh: 960, clipTop: 0, clipH: 960, aPx: 2300, bPx: 960, stripTravel: 0, targetTime: 0, currentTime: 0, lastScrollY: 0, lastTimeMs: performance.now(), smoothedSpeed: 0 };
+
+function kvEnsureVideoSrc() {
+  const v = document.getElementById("kvVideo");
+  if (!v) return;
+  const want = window.innerWidth <= 900 ? KV_CLIP_720 : KV_CLIP_1080;
+  if (v.getAttribute("src") !== want) {
+    v.setAttribute("src", want);
+    v.load();
+  }
+}
+
+function kvLayout() {
+  const track = document.getElementById("showcaseHero");
+  const video = document.getElementById("kvVideo");
+  const strip = document.getElementById("kvStrip");
+  if (!track || !video || !strip || track.style.display === "none") return;
+
+  kvEnsureVideoSrc();
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const u = Math.min(vw / 1440, vh / 960);
+  track.style.setProperty("--u", u + "px");
+
+  let clipW, clipH, clipLeft, clipTop;
+  if (vw <= 768 || vw <= vh) {
+    clipW = 1.55 * vw;
+    clipH = clipW * (1080 / 1920);
+    clipLeft = 0.5 * vw - 0.4 * clipW;
+    clipTop = 0.44 * vh - 0.448 * clipH;
+  } else {
+    const scale = Math.max(vw / 1920, vh / 1080);
+    clipW = 1920 * scale;
+    clipH = 1080 * scale;
+    clipLeft = (vw - clipW) / 2;
+    clipTop = (vh - clipH) / 2;
+  }
+
+  video.style.width = clipW + "px";
+  video.style.height = clipH + "px";
+  video.style.left = clipLeft + "px";
+  video.style.top = clipTop + "px";
+
+  track.style.setProperty("--edge-px", (clipTop + 0.448 * clipH) + "px");
+  const aPx = 2.4 * vh;
+  const stripWidth = strip.scrollWidth;
+  const bPx = ((stripWidth + 0.45 * vw) / Math.max(vw, 320)) * 1.1 * vh;
+  track.style.height = (vh + aPx + bPx) + "px";
+
+  kvState.vw = vw;
+  kvState.vh = vh;
+  kvState.clipTop = clipTop;
+  kvState.clipH = clipH;
+  kvState.aPx = aPx;
+  kvState.bPx = bPx;
+  kvState.stripTravel = Math.max(0, stripWidth - vw * 0.88);
+  kvOnScroll();
+}
+
+function kvOnScroll() {
+  const track = document.getElementById("showcaseHero");
+  if (!track || track.style.display === "none") return;
+  const sy = window.scrollY;
+  const now = performance.now();
+  const dt = Math.max(16, now - kvState.lastTimeMs);
+  const dy = Math.abs(sy - kvState.lastScrollY);
+  const instant = Math.min(99, dy / dt / 0.032);
+  kvState.smoothedSpeed = kvState.smoothedSpeed * 0.8 + instant * 0.2;
+  kvState.lastScrollY = sy;
+  kvState.lastTimeMs = now;
+
+  const pA = Math.min(1, Math.max(0, sy / Math.max(1, kvState.aPx)));
+  kvState.targetTime = pA * 4.04;
+
+  const introOpen = pA < 0.14;
+  const started = pA > 0.04;
+  const settled = pA >= 0.92;
+
+  const heroIntro = document.getElementById("kvHeroIntro");
+  const giantWrap = document.getElementById("kvGiantWrap");
+  const band = document.getElementById("kvBand");
+  const speed = document.getElementById("kvSpeed");
+  const cue = document.getElementById("kvScrollCue");
+  const bottomBar = document.getElementById("kvBottomBar");
+  const bgBand = document.getElementById("kvBgBand");
+  const strip = document.getElementById("kvStrip");
+  const giant = document.getElementById("kvGiant");
+
+  if (heroIntro) {
+    heroIntro.style.opacity = introOpen ? "1" : "0";
+    heroIntro.style.transform = introOpen ? "translateY(0)" : "translateY(-14px)";
+    heroIntro.style.pointerEvents = introOpen ? "auto" : "none";
+  }
+  if (giantWrap) giantWrap.style.opacity = introOpen ? "0" : "1";
+  if (band) { band.style.opacity = settled ? "1" : "0"; band.style.pointerEvents = settled ? "auto" : "none"; }
+  if (speed) speed.style.opacity = started ? "1" : "0";
+  if (cue) cue.style.opacity = settled ? "0" : "1";
+  if (bottomBar) bottomBar.classList.toggle("visible", settled);
+
+  if (bgBand) {
+    const ratio = kvState.targetTime < 3.1 ? 0.829 : kvState.targetTime >= 3.75 ? 0.448 : 0.829 - ((kvState.targetTime - 3.1) / 0.65) * (0.829 - 0.448);
+    bgBand.style.top = (kvState.clipTop + ratio * kvState.clipH) + "px";
+  }
+
+  const pB = Math.min(1, Math.max(0, (sy - kvState.aPx) / Math.max(1, kvState.bPx)));
+  if (strip) strip.style.transform = `translate3d(${-pB * kvState.stripTravel}px, 0, 0)`;
+  if (giant) {
+    const gTravel = Math.max(kvState.vw * 0.9, giant.scrollWidth * 0.52);
+    giant.style.transform = `translate3d(${kvState.vw * 0.14 - pB * gTravel}px, 0, 0)`;
+  }
+}
+
+function kvTick() {
+  const track = document.getElementById("showcaseHero");
+  const video = document.getElementById("kvVideo");
+  const speed = document.getElementById("kvSpeed");
+  if (track && track.style.display !== "none" && video) {
+    const diff = kvState.targetTime - kvState.currentTime;
+    if (Math.abs(diff) > 0.004) {
+      kvState.currentTime += diff * 0.32;
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 4.04;
+      const clamped = Math.min(dur, Math.max(0, kvState.currentTime));
+      if (video.readyState >= 1 && !video.seeking && Math.abs(video.currentTime - clamped) > 0.012) {
+        video.currentTime = clamped;
+      }
+    }
+    if (kvState.smoothedSpeed > 0.15) {
+      kvState.smoothedSpeed *= 0.92;
+      if (speed) speed.textContent = String(Math.min(99, Math.round(kvState.smoothedSpeed))).padStart(2, "0") + " KM/H";
+    } else if (kvState.smoothedSpeed > 0) {
+      kvState.smoothedSpeed = 0;
+      if (speed) speed.textContent = "00 KM/H";
+    }
+  }
+  requestAnimationFrame(kvTick);
+}
+
+function scrollToKvServices() {
+  window.scrollTo({ top: 2.4 * window.innerHeight + 0.32 * window.innerHeight, behavior: "smooth" });
+}
+
+window.addEventListener("resize", kvLayout);
+window.addEventListener("scroll", kvOnScroll, { passive: true });
+document.getElementById("kvVideo")?.addEventListener("loadedmetadata", function () {
+  this.pause();
+  kvOnScroll();
+});
+requestAnimationFrame(kvTick);
+
 if (sGet("ss_auth") === "1") start();
-else showLogin();
+else {
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("showcaseHero").style.display = "block";
+  kvLayout();
+}
